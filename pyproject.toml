@@ -43,8 +43,8 @@ line-length = 92
 target-version = ['py312', 'py313']
 skip-string-normalization = true
 
-[tool.ruff.lint]
-ignore = ['F403', 'F405']
+# [tool.ruff.lint]
+# ignore = ['F403', 'F405']
 
 [tool.isort]
 profile = 'black'
