@@ -27,6 +27,10 @@
     }
   },
   "python.analysis.extraPaths": ["./configtool-client", "./configtool-secrets"],
+  "[toml]": {
+    "editor.defaultFormatter": "tamasfe.even-better-toml",
+    "editor.formatOnSave": true
+  },
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml",
     "editor.formatOnSave": true

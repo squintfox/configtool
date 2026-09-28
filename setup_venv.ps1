@@ -63,7 +63,7 @@ catch {
 $env:UV_SYSTEM_CERTS = 'true'
 # Install that Python version and upgrade to latest patch
 uv python install $PY_VERSION --force
-uv python upgrade --preview-features python-upgrade
+uv python upgrade
 
 # create venv if it doesn't exist
 if (-not (Test-Path -Path '.venv')) {
@@ -76,6 +76,9 @@ if (-not (Test-Path -Path '.venv')) {
 uv sync
 # install the local packages in editable mode
 uv pip install -e ./configtool-client -e ./configtool-secrets
+
+# install git pre-commit hooks
+pre-commit install
 
 Write-Host ''
 Write-Host 'Completed environment setup.'
