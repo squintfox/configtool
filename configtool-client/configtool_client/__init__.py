@@ -7,10 +7,10 @@ from .errors import (
 )
 
 __all__ = [
+    'BackendDependencyError',
     'Config',
     'LocalConfigFile',
-    'BackendDependencyError',
-    'SourceConfigurationError',
     'SecretConfigResolutionError',
     'SecretsNotInitializedError',
+    'SourceConfigurationError',
 ]

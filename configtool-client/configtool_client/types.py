@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any, Protocol
 if TYPE_CHECKING:
     from configtool_secrets.models import SecretConfigBlock
 
-    from .core import Config
 
 LibraryMap = dict[str, dict[str, Any]]
 SecretLookupMap = dict[str, dict[str, Any]]

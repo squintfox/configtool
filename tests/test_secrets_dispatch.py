@@ -1,4 +1,4 @@
-import os
+import sys
 
 import pytest
 from configtool_secrets.constants import (
@@ -108,6 +108,37 @@ def test_secrets_unlock_dispatches_all_handlers(monkeypatch):
     assert out['lib.b'] == 'file-afile'
     assert out['lib.c'] == 'cmd-acmd'
     assert out['lib.username'] == 'vw-item1'
+
+
+def test_command_secret_argument_lists_run_without_shell(monkeypatch):
+    monkeypatch.delenv('CFGT_ALLOW_SHELL_COMMANDS', raising=False)
+    command = [sys.executable, '-c', 'import sys; print(sys.argv[1])', 'hello world']
+    other_command = [*command[:-1], 'different value']
+    blocks = {
+        namespace: parse_secret_config_block(
+            namespace, {'secret_type': {'value': 'command'}, 'command': {'value': args}}
+        )
+        for namespace, args in (
+            ('ns.first', command),
+            ('ns.same', command.copy()),
+            ('ns.other', other_command),
+        )
+    }
+
+    result = Secrets().unlock(
+        {
+            'ns.first': {'lib.a': ''},
+            'ns.same': {'lib.b': ''},
+            'ns.other': {'lib.c': ''},
+        },
+        blocks,
+    )
+
+    assert result == {
+        'lib.a': 'hello world',
+        'lib.b': 'hello world',
+        'lib.c': 'different value',
+    }
 
 
 def test_secrets_unknown_type_raises():

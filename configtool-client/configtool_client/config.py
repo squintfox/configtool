@@ -5,6 +5,6 @@ from .local_config import LocalClientConfigModel, LocalConfigFile
 
 __all__ = [
     'Config',
-    'LocalConfigFile',
     'LocalClientConfigModel',
+    'LocalConfigFile',
 ]

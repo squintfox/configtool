@@ -19,9 +19,10 @@ from .types import (
 )
 
 if TYPE_CHECKING:
-    from configtool import CommandExecutionPolicy
     from configtool_secrets.models import SecretConfigBlock
     from configtool_secrets.secrets import SecretCacheManager
+
+    from configtool import CommandExecutionPolicy
 
 
 class Config(
@@ -55,7 +56,7 @@ class Config(
 
         self._secrets_obj: SecretsAdapter | None = None
         self._library_hashes: dict[str, str] = {}
-        self._secret_config_blocks: dict[str, 'SecretConfigBlock'] = {}
+        self._secret_config_blocks: dict[str, SecretConfigBlock] = {}
         self._merged_config_blocks: ConfigBlockMap = {}
         # add hashes on initial load
         for library in self._libraries_mut:

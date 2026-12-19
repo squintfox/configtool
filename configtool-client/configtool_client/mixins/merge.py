@@ -121,7 +121,7 @@ class ConfigMergeBlocksMixin:
         except KeyError:
             root = namespace.split('.', 1)[0]
             local = namespace.split('.', 1)[1] if '.' in namespace else 'default'
-            if root in host._merged_config_blocks:
+            if root in host._merged_config_blocks:  # noqa: SIM102
                 if local in host._merged_config_blocks[root]:
                     return host._merged_config_blocks[root][local]
             raise

@@ -103,19 +103,13 @@ class RuntimeFlatMap(MutableMapping[str, str]):
 class Libraries(RuntimeNestedMap):
     """Runtime container for loaded library values."""
 
-    pass
-
 
 class Secrets(RuntimeNestedMap):
     """Runtime container for secret lookup mappings."""
 
-    pass
-
 
 class EnvMappings(RuntimeFlatMap):
     """Runtime container for environment variable mappings."""
-
-    pass
 
 
 class DatabaseSource(Protocol):

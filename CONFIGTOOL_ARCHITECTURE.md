@@ -153,9 +153,11 @@ Shared normalization helper that converts a single env var or list into a list.
 Use the repository test runner when validating the full workspace locally:
 
 - `build/run_all_tests.ps1`
+  - Checks that pytest files are under `tests/`, not the source packages.
   - Runs `uv sync --all-packages --group dev` so workspace package dependencies from `configtool-client` and `configtool-secrets` are installed.
-  - Runs `uv run pyright -p pyrightconfig.strict.json`.
-  - Runs `uv run pytest` using the repository pytest configuration.
+  - Runs strict Pyright and pytest, reporting all failed steps.
+  - Writes `coverage.xml` and enforces the project coverage threshold on full runs.
+  - Accepts `-JUnitXml` and `-PytestArgs`; custom pytest arguments skip the default coverage threshold.
 
 Common usage:
 

@@ -8,10 +8,10 @@ from .errors import (
 from .public import Interface
 
 __all__ = [
-    'Interface',
-    'DatabaseNotFoundError',
     'CommandExecutionError',
-    'InvalidCommandOutputError',
-    'InterfaceSourceError',
     'CommandExecutionPolicy',
+    'DatabaseNotFoundError',
+    'Interface',
+    'InterfaceSourceError',
+    'InvalidCommandOutputError',
 ]

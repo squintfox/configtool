@@ -1,8 +1,9 @@
 import atexit
 import json
 import os
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Protocol, cast
+from typing import Any, Protocol, cast
 
 from configtool_secrets.handlers.command import CommandPolicy
 
@@ -181,14 +182,16 @@ class Secrets:
     @staticmethod
     def _resolve_standard_value_key(
         block: SecretNamespaceConfig, field_name: str
-    ) -> str | list[str]:
+    ) -> str | tuple[str, ...]:
         """Resolve provider target key from a standard block field."""
         if isinstance(block, KeyVaultSecretConfigBlock) and field_name == 'vault-uri':
             return block.vault_uri
         if isinstance(block, FileSecretConfigBlock) and field_name == 'file-path':
             return block.file_path
         if isinstance(block, CommandSecretConfigBlock) and field_name == 'command':
-            return block.command
+            return (
+                tuple(block.command) if isinstance(block.command, list) else block.command
+            )
         raise SecretTypeError(
             f'Block type {type(block).__name__} does not expose field {field_name}'
         )
@@ -251,12 +254,13 @@ class Secrets:
             ),
         }
 
-    def _create_command_provider(self, command: str | list[str]) -> SecretHandler:
+    def _create_command_provider(self, command: str | tuple[str, ...]) -> SecretHandler:
         """Create a command-based secret provider with policy compatibility fallback."""
+        command_args = list(command) if isinstance(command, tuple) else command
         try:
-            return cast(SecretHandler, Command(command, policy=self._command_policy))
+            return cast(SecretHandler, Command(command_args, policy=self._command_policy))
         except TypeError:
-            return cast(SecretHandler, Command(command))
+            return cast(SecretHandler, Command(command_args))
 
     def _build_cache_key(self, secret_config: dict[str, Any]) -> str | None:
         """Build a stable cache key for secret config payloads when possible."""

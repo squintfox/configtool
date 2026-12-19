@@ -73,9 +73,8 @@ class AppConfig:
         root = namespace_obj.root
         local = namespace_obj.local
 
-        if overlay_default:
-            if self._config_blocks[root]['default']:
-                rtrn.update(self._config_blocks[root]['default'])
+        if overlay_default and self._config_blocks[root]['default']:
+            rtrn.update(self._config_blocks[root]['default'])
         if self._config_blocks[root][local]:
             rtrn.update(self._config_blocks[root][local])
         return rtrn
