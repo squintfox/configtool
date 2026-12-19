@@ -24,7 +24,7 @@ jobs:
         uses: astral-sh/setup-uv@v4
 
       - name: Sync dependencies
-        run: uv sync --group dev
+        run: uv sync --all-packages --group dev
 
       - name: Run pyright strict on touched architecture modules
-        run: uv run pyright -p pyrightconfig.strict.json
+        run: uv run --no-sync pyright -p pyrightconfig.strict.json
