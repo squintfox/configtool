@@ -112,9 +112,36 @@ jobs:
                   raise SystemExit(f"Unexpected version for {name}: {version(name)}")
           PY
 
-      - name: Create GitHub release
+      - name: Create release
         if: steps.version.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
-        run: gh release create "$TAG" dist/*.whl --target "$GITHUB_SHA" --generate-notes
+        run: |
+          if [ "${GITEA_ACTIONS:-}" != "true" ]; then
+            gh release create "$TAG" dist/*.whl --target "$GITHUB_SHA" --generate-notes
+            exit
+          fi
+
+          shopt -s nullglob
+          wheels=(dist/*.whl)
+          if [ "${#wheels[@]}" -eq 0 ]; then
+            echo "No wheels found to upload" >&2
+            exit 1
+          fi
+
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases"
+          payload=$(jq -n --arg tag "$TAG" --arg commit "$GITHUB_SHA" \
+            '{tag_name: $tag, name: $tag, target_commitish: $commit, draft: true}')
+          release=$(curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" \
+            --data "$payload" "$api")
+          release_id=$(jq -er '.id | select(type == "number" and . > 0)' <<< "$release")
+          for wheel in "${wheels[@]}"; do
+            curl --fail-with-body --silent --show-error --output /dev/null \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -F "attachment=@$wheel" "$api/$release_id/assets"
+          done
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" \
+            --data '{"draft":false}' "$api/$release_id"

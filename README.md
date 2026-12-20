@@ -9,11 +9,12 @@
 ## Releases
 
 Set the same new version in the root, `configtool-client`, and `configtool-secrets`
-`pyproject.toml` files. Push the changes to the GitHub `release` branch to build and
-install-test all three wheels and create a GitHub release tagged `v<version>`. An existing
+`pyproject.toml` files. Push the changes to the `release` branch on GitHub or Gitea to build
+and install-test all three wheels and create a release tagged `v<version>`. An existing
 release is left unchanged; package versions must match. The workflow can also be run
 manually against the `release` branch. If a draft release already exists for the version,
-complete or delete it before retrying the workflow.
+complete or delete it before retrying the workflow. GitHub release notes are generated
+automatically; Gitea releases are created without generated notes.
 
 ## Configtool
 
