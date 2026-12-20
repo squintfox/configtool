@@ -1,0 +1,120 @@
+name: Release wheels
+
+on:
+  push:
+    branches:
+      - release
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-wheels
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Check version and existing release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/release" ]; then
+            echo "Releases must be run from the release branch" >&2
+            exit 1
+          fi
+          python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          paths = [
+              Path("pyproject.toml"),
+              Path("configtool-client/pyproject.toml"),
+              Path("configtool-secrets/pyproject.toml"),
+          ]
+          versions = [tomllib.loads(path.read_text())["project"]["version"] for path in paths]
+          if len(set(versions)) != 1:
+              raise SystemExit(f"Package versions must match: {dict(zip(map(str, paths), versions))}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"version={versions[0]}", file=output)
+              print(f"tag=v{versions[0]}", file=output)
+          PY
+          tag="v$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          status=$(curl --silent --show-error --output "$RUNNER_TEMP/release.json" --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$tag")
+          case "$status" in
+            200)
+              if jq -e '.draft == true' "$RUNNER_TEMP/release.json" > /dev/null; then
+                echo "A draft release for $tag already exists; complete or delete it before retrying" >&2
+                exit 1
+              fi
+              echo "exists=true" >> "$GITHUB_OUTPUT"
+              ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "GitHub release lookup failed with HTTP $status" >&2; exit 1 ;;
+          esac
+
+      - name: Verify existing tag points to this commit
+        if: steps.version.outputs.exists == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$GITHUB_SHA" ]; then
+              echo "Tag $TAG already points to a different commit" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Install uv
+        if: steps.version.outputs.exists == 'false'
+        uses: astral-sh/setup-uv@v7
+
+      - name: Build wheels
+        if: steps.version.outputs.exists == 'false'
+        run: uv build --all-packages --wheel --out-dir dist
+
+      - name: Install and verify wheels
+        if: steps.version.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-test"
+          "$RUNNER_TEMP/wheel-test/bin/python" -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel-test/bin/python" - <<'PY'
+          import os
+          from importlib.metadata import version
+
+          import configtool
+          import configtool_client
+          import configtool_secrets
+          import configtool_secrets.handlers.vaultwarden
+
+          for name in ("configtool", "configtool-client", "configtool-secrets"):
+              if version(name) != os.environ["VERSION"]:
+                  raise SystemExit(f"Unexpected version for {name}: {version(name)}")
+          PY
+
+      - name: Create GitHub release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" dist/*.whl --target "$GITHUB_SHA" --generate-notes

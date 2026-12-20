@@ -2,7 +2,7 @@
 name = "configtool-secrets"
 authors = [{ name = "Robert Spadaro", email = "robertjspadaro@gmail.com" }]
 description = "Configuration Tool Secret Manager"
-dynamic = ["version"]
+version = "3.0.10"
 requires-python = ">=3.12.0"
 
 dependencies = [
@@ -11,3 +11,10 @@ dependencies = [
     'keyring>=25.7.0',
     'requests>=2.34.2',
 ]
+
+[build-system]
+requires = ["setuptools>=75.7.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["configtool_secrets", "configtool_secrets.*"]

@@ -6,6 +6,15 @@
 - `configtool_db.yml` schema guide: [CONFIGTOOL_DB_SCHEMA.md](CONFIGTOOL_DB_SCHEMA.md)
 - Minimal working example: [examples/minimal-file-secret/README.md](examples/minimal-file-secret/README.md)
 
+## Releases
+
+Set the same new version in the root, `configtool-client`, and `configtool-secrets`
+`pyproject.toml` files. Push the changes to the GitHub `release` branch to build and
+install-test all three wheels and create a GitHub release tagged `v<version>`. An existing
+release is left unchanged; package versions must match. The workflow can also be run
+manually against the `release` branch. If a draft release already exists for the version,
+complete or delete it before retrying the workflow.
+
 ## Configtool
 
 Implements the "backend service" part of a configuration management solution.  Loads a YAML

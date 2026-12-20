@@ -406,7 +406,7 @@ wheels = [
 [[package]]
 name = "configtool"
 version = "3.0.10"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "pyyaml" },
 ]
@@ -442,7 +442,8 @@ dev = [
 
 [[package]]
 name = "configtool-client"
-source = { virtual = "configtool-client" }
+version = "3.0.10"
+source = { editable = "configtool-client" }
 dependencies = [
     { name = "dict-hash" },
     { name = "python-dotenv" },
@@ -458,7 +459,8 @@ requires-dist = [
 
 [[package]]
 name = "configtool-secrets"
-source = { virtual = "configtool-secrets" }
+version = "3.0.10"
+source = { editable = "configtool-secrets" }
 dependencies = [
     { name = "azure-identity" },
     { name = "azure-keyvault" },
